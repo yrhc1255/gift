@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>情意課學習單｜情緒天氣與表現微調站</title>
+  <!-- PDF 生成套件（將完整中文與學習單版面轉為可直接下載的 A4 PDF 檔） -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #f6f8f5;
+      --card: #ffffff;
+      --ink: #25302b;
+      --muted: #64726b;
+      --accent: #3d7a68;
+      --accent-dark: #2f6152;
+      --accent-soft: #e6f2ee;
+      --warm: #fff7e6;
+      --warm-border: #f3d49b;
+      --border: #dfe7e2;
+      --danger: #b83b3b;
+      --radius: 18px;
+      --shadow: 0 10px 28px rgba(37, 48, 43, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(180deg, #eef4f0 0%, var(--bg) 45%, #fbfaf6 100%);
+      color: var(--ink);
+      line-height: 1.65;
+      padding: 28px 16px 64px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header.hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 28px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.45rem, 3vw, 1.9rem);
+      letter-spacing: 0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .progress-wrap {
+      margin-top: 18px;
+      background: #edf2ef;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4b8f7a, #72b39d);
+      transition: width 0.25s ease;
+    }
+
+    .progress-text {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-num.info-icon {
+      background: #4e6e63;
+      font-size: 0.85rem;
+    }
+
+    .hint {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    label.field-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.94rem;
+      margin-bottom: 6px;
+    }
+
+    .req-star {
+      color: var(--danger);
+      margin-left: 3px;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      border: 1.5px solid #d5dfd9;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      color: var(--ink);
+      background: #fcfdfb;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(61, 122, 104, 0.14);
+      background: #fff;
+    }
+
+    .input-invalid {
+      border-color: var(--danger) !important;
+      box-shadow: 0 0 0 3px rgba(184, 59, 59, 0.12) !important;
+    }
+
+    .group-invalid {
+      padding: 8px;
+      border-radius: 14px;
+      border: 1.5px solid var(--danger);
+      background: #fff8f8;
+    }
+
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+    }
+
+    .char-counter {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .char-counter.need-more {
+      color: #a65c1e;
+      font-weight: 600;
+    }
+
+    .char-counter.ok {
+      color: var(--accent-dark);
+      font-weight: 700;
+    }
+
+    .choice-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .choice-btn {
+      border: 1.5px solid #d5dfd9;
+      background: #fbfdfb;
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .choice-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .battery-box {
+      background: #f6faf8;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .battery-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 22px;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 22px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(61, 122, 104, 0.24);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    button.pdf-btn {
+      background: #235789;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 22px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(35, 87, 137, 0.22);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    button.pdf-btn:hover:not(:disabled) {
+      background: #1b446c;
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      background: #eef3f0;
+      color: var(--ink);
+      border: 1px solid #d2ddd7;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    button.secondary:hover:not(:disabled) {
+      background: #e2ebe6;
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.93rem;
+      font-weight: 600;
+      margin-top: 12px;
+      min-height: 22px;
+    }
+
+    .status-msg {
+      color: var(--accent-dark);
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
+    .complete-card {
+      display: none;
+      background: var(--warm);
+      border: 2px solid var(--warm-border);
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+      margin-top: 20px;
+    }
+
+    .complete-card.show {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .complete-badge {
+      display: inline-block;
+      background: #f5d08a;
+      color: #5a3c06;
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .summary-box {
+      background: #fff;
+      border: 1px solid #ead8b3;
+      border-radius: 14px;
+      padding: 16px;
+      margin: 14px 0 18px;
+      white-space: pre-line;
+      font-size: 0.94rem;
+      line-height: 1.75;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== 專供 PDF 匯出與列印使用的「A4 完成學習單」格式 ===== */
+    #pdfStage {
+      position: fixed;
+      left: -10000px;
+      top: 0;
+      width: 794px;
+      background: #ffffff;
+      color: #1f2a25;
+      z-index: -1;
+    }
+
+    .ws-sheet {
+      width: 794px;
+      padding: 18px 28px 16px;
+      background: #ffffff;
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      color: #202b26;
+      line-height: 1.58;
+    }
+
+    .ws-frame {
+      border: 2px solid #2f5d4e;
+      border-radius: 8px;
+      padding: 16px 20px 14px;
+      background: #ffffff;
+    }
+
+    .ws-header {
+      text-align: center;
+      border-bottom: 2px double #3d7a68;
+      padding-bottom: 9px;
+      margin-bottom: 11px;
+    }
+
+    .ws-course-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #2f6152;
+      background: #e9f3ef;
+      padding: 2px 11px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .ws-title {
+      margin: 0 0 3px;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #1b2722;
+    }
+
+    .ws-date-line {
+      font-size: 11.5px;
+      color: #5b6a63;
+    }
+
+    .ws-info-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .ws-info-table th,
+    .ws-info-table td {
+      border: 1px solid #8ca99e;
+      padding: 6px 10px;
+      text-align: center;
+    }
+
+    .ws-info-table th {
+      background: #eef5f2;
+      color: #264d41;
+      font-weight: 700;
+      width: 11%;
+    }
+
+    .ws-info-table td {
+      background: #ffffff;
+      color: #1b2722;
+      font-weight: 700;
+      font-size: 14px;
+      width: 22.3%;
+    }
+
+    .ws-q-block {
+      border: 1px solid #b8cdc5;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      page-break-inside: avoid;
+    }
+
+    .ws-q-head {
+      background: #eef5f2;
+      border-bottom: 1px solid #c9dbd4;
+      border-left: 5px solid #3d7a68;
+      padding: 5px 11px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1f4b3e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ws-q-body {
+      padding: 8px 12px 10px;
+      background: #ffffff;
+    }
+
+    .ws-meta-row {
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: #24312c;
+    }
+
+    .ws-meta-label {
+      font-weight: 700;
+      color: #2f584b;
+    }
+
+    .ws-two-col {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .ws-battery-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ws-battery-track {
+      display: block;
+      width: 130px;
+      height: 11px;
+      background: #e3ece7;
+      border: 1px solid #c2d4cc;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .ws-battery-fill {
+      display: block;
+      height: 100%;
+      background: #3d7a68;
+      border-radius: 999px;
+    }
+
+    .ws-checklist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin-top: 3px;
+      font-size: 12.5px;
+    }
+
+    .ws-check-item {
+      color: #5b6962;
+    }
+
+    .ws-check-item.checked {
+      color: #1d4a3d;
+      font-weight: 700;
+    }
+
+    .ws-answer-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #2f584b;
+      margin: 4px 0 3px;
+    }
+
+    .ws-word-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: #3d6e5e;
+      background: #edf5f2;
+      border: 1px solid #cde0d9;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    .ws-answer-box {
+      border: 1px solid #d0dfd9;
+      border-radius: 5px;
+      background: #fcfefd;
+      padding: 7px 10px;
+      font-size: 13px;
+      line-height: 1.66;
+      color: #1f2a25;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 40px;
+    }
+
+    .ws-teacher-box {
+      border: 1px dashed #8ca99e;
+      border-radius: 6px;
+      padding: 9px 12px;
+      margin-top: 10px;
+      background: #fafcfb;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      min-height: 52px;
+      font-size: 12.5px;
+      color: #4f6058;
+    }
+
+    .ws-footer {
+      margin-top: 7px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #74847c;
+    }
+
+    /* 離線備援：使用瀏覽器列印／另存 PDF 時只印出乾淨的學習單 */
+    @media print {
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      .container {
+        display: none !important;
+      }
+      #pdfStage {
+        position: static !important;
+        left: 0 !important;
+        width: 100% !important;
+        z-index: auto !important;
+      }
+      .ws-sheet {
+        width: 100% !important;
+        padding: 8mm 8mm !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="badge">情意課・自我覺察學習單</div>
+      <h1>今天的狀態與微調站</h1>
+      <p class="subtitle">所有項目皆為必填，四題開放式問答都需要寫滿 <strong>50 字</strong>（不含空白）。完成後請生成並下載 PDF 學習單保存繳交。</p>
+      <div class="progress-wrap" aria-hidden="true">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="progress-text">
+        <span>學習單完成度</span>
+        <span id="progressText">0 / 5 項已完成</span>
+      </div>
+    </header>
+
+    <form id="checkInForm" novalidate>
+      <!-- 0. 基本資料（班級、座號、姓名） -->
+      <section class="card">
+        <h2 class="step-title"><span class="step-num info-icon">資</span>基本資料</h2>
+        <p class="hint">請完整填寫你的班級、座號與姓名，這些資訊會印在 PDF 學習單表頭。</p>
+
+        <div class="grid-3">
+          <div>
+            <label class="field-label" for="studentClass">班級<span class="req-star">*</span></label>
+            <input type="text" id="studentClass" placeholder="例如：701 或 資優班" autocomplete="off" />
+          </div>
+          <div>
+            <label class="field-label" for="studentSeat">座號<span class="req-star">*</span></label>
+            <input type="text" id="studentSeat" inputmode="numeric" placeholder="例如：12" autocomplete="off" />
+          </div>
+          <div>
+            <label class="field-label" for="studentName">姓名<span class="req-star">*</span></label>
+            <input type="text" id="studentName" placeholder="請輸入姓名" autocomplete="off" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. 適應狀況 -->
+      <section class="card">
+        <h2 class="step-title"><span class="step-num">1</span>最近適應得怎麼樣？</h2>
+        <p class="hint">可以是課業節奏、生活作息、人際互動或整體心情的適應感，請選擇程度並詳細說明。</p>
+
+        <div style="margin-bottom: 14px;">
+          <label class="field-label" for="adaptLevel">整體適應程度<span class="req-star">*</span></label>
+          <select id="adaptLevel">
+            <option value="">請選擇一個最貼近的狀態</option>
+            <option value="很順暢，節奏剛剛好">很順暢，節奏剛剛好</option>
+            <option value="大致還行，偶爾小卡關">大致還行，偶爾小卡關</option>
+            <option value="有點吃力，需要喘口氣">有點吃力，需要喘口氣</option>
+            <option value="最近起伏比較大">最近起伏比較大</option>
+          </select>
+        </div>
+
+        <label class="field-label" for="adaptNote">詳細說明最近適應的狀況（至少 50 字）<span class="req-star">*</span></label>
+        <textarea id="adaptNote" placeholder="請具體寫下最近在課業節奏、生活作息、人際互動或心情上的適應狀況與原因（至少 50 字）..."></textarea>
+        <div class="char-counter" id="adaptNoteCount">目前已寫 0 / 50 字（還差 50 字）</div>
+      </section>
+
+      <!-- 2. 情緒天氣＆能量充電站 -->
+      <section class="card">
+        <h2 class="step-title"><span class="step-num">2</span>情緒天氣與能量充電站</h2>
+        <p class="hint">挑出你現在的「情緒天氣」與「身心電量」，並具體寫下今天需要什麼樣的充電。</p>
+
+        <label class="field-label">今天的情緒天氣<span class="req-star">*</span></label>
+        <div class="choice-group" id="weatherGroup">
+          <button type="button" class="choice-btn" data-value="☀️ 晴朗順心">☀️ 晴朗順心</button>
+          <button type="button" class="choice-btn" data-value="🌤️ 多雲微風">🌤️ 多雲微風</button>
+          <button type="button" class="choice-btn" data-value="🌥️ 陰天有點悶">🌥️ 陰天有點悶</button>
+          <button type="button" class="choice-btn" data-value="🌧️ 偶爾小雨／低落">🌧️ 偶爾小雨／低落</button>
+          <button type="button" class="choice-btn" data-value="⚡ 緊繃／電量爆表">⚡ 緊繃／電量爆表</button>
+        </div>
+
+        <div class="battery-box">
+          <div class="battery-top">
+            <span>🔋 身心能量電量<span class="req-star">*</span></span>
+            <span id="batteryValue">60%</span>
+          </div>
+          <input type="range" id="batteryRange" min="0" max="100" step="10" value="60" />
+        </div>
+
+        <label class="field-label" for="rechargePlan">今天想怎麼幫自己充一點電？（或想暫時放下的一件事，至少 50 字）<span class="req-star">*</span></label>
+        <textarea id="rechargePlan" placeholder="請具體寫下為什麼現在會有這樣的情緒與電量，以及想透過什麼方式幫自己充電，或想暫時放下哪一件事（至少 50 字）..."></textarea>
+        <div class="char-counter" id="rechargePlanCount">目前已寫 0 / 50 字（還差 50 字）</div>
+      </section>
+
+      <!-- 3. 近期表現回顧 -->
+      <section class="card">
+        <h2 class="step-title"><span class="step-num">3</span>最近自己的表現如何？</h2>
+        <p class="hint">像是剛結束的段考成績、專題／獨立研究進度、作業或時間安排，請至少勾選一項並具體寫下你的想法。</p>
+
+        <label class="field-label">你最近最在意哪一塊表現？（可複選，至少選一項）<span class="req-star">*</span></label>
+        <div class="choice-group" id="focusGroup">
+          <button type="button" class="choice-btn multi" data-value="段考／考試表現">段考／考試表現</button>
+          <button type="button" class="choice-btn multi" data-value="專題／獨立研究進度">專題／獨立研究進度</button>
+          <button type="button" class="choice-btn multi" data-value="日常課業與時間管理">日常課業與時間管理</button>
+          <button type="button" class="choice-btn multi" data-value="情緒與壓力調節">情緒與壓力調節</button>
+        </div>
+
+        <label class="field-label" for="performanceReview">對最近表現的想法（滿意的地方、卡住的地方或真實感受都可以，至少 50 字）<span class="req-star">*</span></label>
+        <textarea id="performanceReview" placeholder="例如：段考有一科比預期好，但專題進度有點拖延，請具體寫下做得好的地方、卡住的原因與內心感受（至少 50 字）..."></textarea>
+        <div class="char-counter" id="performanceReviewCount">目前已寫 0 / 50 字（還差 50 字）</div>
+      </section>
+
+      <!-- 4. 調整行動 -->
+      <section class="card">
+        <h2 class="step-title"><span class="step-num">4</span>覺得可以做什麼調整，讓表現更好？</h2>
+        <p class="hint">請先選擇一個微調方向，並具體寫下你的執行計畫。</p>
+
+        <label class="field-label">挑一個想試試看的微調方向<span class="req-star">*</span></label>
+        <div class="choice-group" id="adjustGroup">
+          <button type="button" class="choice-btn" data-value="把大任務拆成 15 分鐘的小步驟">把大任務拆成 15 分鐘的小步驟</button>
+          <button type="button" class="choice-btn" data-value="先檢討錯因／卡點，不急著自責">先檢討錯因／卡點，不急著自責</button>
+          <button type="button" class="choice-btn" data-value="調整作息與螢幕時間，留出休息">調整作息與螢幕時間，留出休息</button>
+          <button type="button" class="choice-btn" data-value="主動向老師、同學或家人求救／討論">主動向老師、同學或家人求救／討論</button>
+        </div>
+
+        <label class="field-label" for="actionDetail">具體想怎麼做？（至少 50 字）<span class="req-star">*</span></label>
+        <textarea id="actionDetail" placeholder="請具體說明你打算從什麼時候開始、每天或每週怎麼執行這個小微調，以及如果遇到困難可以怎麼調整（至少 50 字）..."></textarea>
+        <div class="char-counter" id="actionDetailCount">目前已寫 0 / 50 字（還差 50 字）</div>
+
+        <div class="error-msg" id="errorMsg" role="alert"></div>
+
+        <div class="actions">
+          <button type="button" class="secondary" id="resetBtn">清空重填</button>
+          <button type="submit" class="primary">完成填寫，預覽學習單</button>
+          <button type="button" class="pdf-btn" id="quickPdfBtn">📄 生成並下載 PDF 學習單</button>
+        </div>
+      </section>
+    </form>
+
+    <!-- 完成預覽與下載區 -->
+    <section class="complete-card" id="completeCard" aria-live="polite">
+      <div class="complete-badge">填寫完成・學習單已備妥</div>
+      <h2 style="margin: 0 0 6px;">謝謝你認真整理自己今天的狀態</h2>
+      <p class="hint" style="margin-bottom: 10px;">
+        請確認下方填寫內容無誤，並點擊按鈕下載 <strong>PDF 學習單</strong> 保存或繳交給老師。
+      </p>
+      <div class="summary-box" id="summaryBox"></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <button type="button" class="pdf-btn" id="downloadPdfBtn">📄 生成並下載 PDF 學習單（.pdf）</button>
+        <button type="button" class="primary" id="copyBtn">複製文字內容</button>
+        <button type="button" class="secondary" id="editAgainBtn">回來修改內容</button>
+      </div>
+      <div class="status-msg" id="pdfStatusMsg"></div>
+    </section>
+  </div>
+
+  <!-- 專供轉成 PDF 的「A4 完成學習單」排版區（平常在畫面外，匯出時擷取） -->
+  <div id="pdfStage" aria-hidden="true"></div>
+
+  <script>
+    const MIN_CHARS = 50;
+    const FOCUS_OPTIONS = [
+      "段考／考試表現",
+      "專題／獨立研究進度",
+      "日常課業與時間管理",
+      "情緒與壓力調節"
+    ];
+    const ADJUST_OPTIONS = [
+      "把大任務拆成 15 分鐘的小步驟",
+      "先檢討錯因／卡點，不急著自責",
+      "調整作息與螢幕時間，留出休息",
+      "主動向老師、同學或家人求救／討論"
+    ];
+
+    let selectedWeather = "";
+    let selectedAdjust = "";
+    const selectedFocus = new Set();
+    let latestData = null;
+    let latestSummary = "";
+
+    const studentClass = document.getElementById("studentClass");
+    const studentSeat = document.getElementById("studentSeat");
+    const studentName = document.getElementById("studentName");
+    const adaptLevel = document.getElementById("adaptLevel");
+    const adaptNote = document.getElementById("adaptNote");
+    const weatherGroup = document.getElementById("weatherGroup");
+    const batteryRange = document.getElementById("batteryRange");
+    const batteryValue = document.getElementById("batteryValue");
+    const rechargePlan = document.getElementById("rechargePlan");
+    const focusGroup = document.getElementById("focusGroup");
+    const performanceReview = document.getElementById("performanceReview");
+    const adjustGroup = document.getElementById("adjustGroup");
+    const actionDetail = document.getElementById("actionDetail");
+    const progressBar = document.getElementById("progressBar");
+    const progressText = document.getElementById("progressText");
+    const errorMsg = document.getElementById("errorMsg");
+    const pdfStatusMsg = document.getElementById("pdfStatusMsg");
+    const completeCard = document.getElementById("completeCard");
+    const summaryBox = document.getElementById("summaryBox");
+    const pdfStage = document.getElementById("pdfStage");
+
+    const openQuestions = [
+      { el: adaptNote, counter: document.getElementById("adaptNoteCount") },
+      { el: rechargePlan, counter: document.getElementById("rechargePlanCount") },
+      { el: performanceReview, counter: document.getElementById("performanceReviewCount") },
+      { el: actionDetail, counter: document.getElementById("actionDetailCount") }
+    ];
+
+    function countChars(str) {
+      return Array.from(String(str).replace(/\s+/g, "")).length;
+    }
+
+    function updateCharCounters() {
+      openQuestions.forEach(({ el, counter }) => {
+        const len = countChars(el.value);
+        counter.classList.remove("need-more", "ok");
+        if (len >= MIN_CHARS) {
+          counter.textContent = `✅ 已達標（${len} / ${MIN_CHARS} 字）`;
+          counter.classList.add("ok");
+        } else if (len > 0) {
+          counter.textContent = `目前已寫 ${len} / ${MIN_CHARS} 字（還差 ${MIN_CHARS - len} 字）`;
+          counter.classList.add("need-more");
+        } else {
+          counter.textContent = `目前已寫 0 / ${MIN_CHARS} 字（還差 ${MIN_CHARS} 字）`;
+        }
+      });
+    }
+
+    function clearInvalidMarks() {
+      document.querySelectorAll(".input-invalid").forEach((el) => el.classList.remove("input-invalid"));
+      document.querySelectorAll(".group-invalid").forEach((el) => el.classList.remove("group-invalid"));
+    }
+
+    function markInvalid(el, message, isGroup = false) {
+      clearInvalidMarks();
+      errorMsg.textContent = message;
+      if (el) {
+        el.classList.add(isGroup ? "group-invalid" : "input-invalid");
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (!isGroup && typeof el.focus === "function") {
+          setTimeout(() => el.focus({ preventScroll: true }), 250);
+        }
+      }
+    }
+
+    batteryRange.addEventListener("input", () => {
+      batteryValue.textContent = `${batteryRange.value}%`;
+      updateProgress();
+    });
+
+    document.querySelectorAll("#weatherGroup .choice-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#weatherGroup .choice-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedWeather = btn.dataset.value;
+        weatherGroup.classList.remove("group-invalid");
+        errorMsg.textContent = "";
+        updateProgress();
+      });
+    });
+
+    document.querySelectorAll("#adjustGroup .choice-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#adjustGroup .choice-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedAdjust = btn.dataset.value;
+        adjustGroup.classList.remove("group-invalid");
+        errorMsg.textContent = "";
+        updateProgress();
+      });
+    });
+
+    document.querySelectorAll("#focusGroup .choice-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.value;
+        if (selectedFocus.has(val)) {
+          selectedFocus.delete(val);
+          btn.classList.remove("active");
+        } else {
+          selectedFocus.add(val);
+          btn.classList.add("active");
+        }
+        focusGroup.classList.remove("group-invalid");
+        errorMsg.textContent = "";
+        updateProgress();
+      });
+    });
+
+    [studentClass, studentSeat, studentName, adaptLevel, adaptNote, rechargePlan, performanceReview, actionDetail].forEach((el) => {
+      el.addEventListener("input", () => {
+        el.classList.remove("input-invalid");
+        errorMsg.textContent = "";
+        updateProgress();
+      });
+      el.addEventListener("change", () => {
+        el.classList.remove("input-invalid");
+        errorMsg.textContent = "";
+        updateProgress();
+      });
+    });
+
+    function getCompletionCount() {
+      let done = 0;
+      if (studentClass.value.trim() && studentSeat.value.trim() && studentName.value.trim()) done++;
+      if (adaptLevel.value.trim() && countChars(adaptNote.value) >= MIN_CHARS) done++;
+      if (selectedWeather && countChars(rechargePlan.value) >= MIN_CHARS) done++;
+      if (selectedFocus.size > 0 && countChars(performanceReview.value) >= MIN_CHARS) done++;
+      if (selectedAdjust && countChars(actionDetail.value) >= MIN_CHARS) done++;
+      return done;
+    }
+
+    function updateProgress() {
+      updateCharCounters();
+      const done = getCompletionCount();
+      progressBar.style.width = `${(done / 5) * 100}%`;
+      progressText.textContent = `${done} / 5 項已完成`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatWorksheetDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      return `${y} 年 ${m} 月 ${day} 日　${hh}:${mm}`;
+    }
+
+    function validateAndCollect() {
+      clearInvalidMarks();
+      errorMsg.textContent = "";
+
+      if (!studentClass.value.trim()) {
+        markInvalid(studentClass, "請先填寫基本資料中的「班級」！");
+        return null;
+      }
+      if (!studentSeat.value.trim()) {
+        markInvalid(studentSeat, "請先填寫基本資料中的「座號」！");
+        return null;
+      }
+      if (!studentName.value.trim()) {
+        markInvalid(studentName, "請先填寫基本資料中的「姓名」！");
+        return null;
+      }
+      if (!adaptLevel.value.trim()) {
+        markInvalid(adaptLevel, "請選擇第 1 題的「整體適應程度」！");
+        return null;
+      }
+      if (countChars(adaptNote.value) < MIN_CHARS) {
+        const len = countChars(adaptNote.value);
+        markInvalid(adaptNote, `第 1 題「詳細說明最近適應的狀況」需要寫滿 ${MIN_CHARS} 字！（目前已寫 ${len} 字，還差 ${MIN_CHARS - len} 字）`);
+        return null;
+      }
+      if (!selectedWeather) {
+        markInvalid(weatherGroup, "請先選擇第 2 題今天的「情緒天氣」！", true);
+        return null;
+      }
+      if (countChars(rechargePlan.value) < MIN_CHARS) {
+        const len = countChars(rechargePlan.value);
+        markInvalid(rechargePlan, `第 2 題「充電方式／想暫時放下的事」需要寫滿 ${MIN_CHARS} 字！（目前已寫 ${len} 字，還差 ${MIN_CHARS - len} 字）`);
+        return null;
+      }
+      if (selectedFocus.size === 0) {
+        markInvalid(focusGroup, "請在第 3 題至少勾選一項「最近最在意的表現」！", true);
+        return null;
+      }
+      if (countChars(performanceReview.value) < MIN_CHARS) {
+        const len = countChars(performanceReview.value);
+        markInvalid(performanceReview, `第 3 題「對最近表現的想法」需要寫滿 ${MIN_CHARS} 字！（目前已寫 ${len} 字，還差 ${MIN_CHARS - len} 字）`);
+        return null;
+      }
+      if (!selectedAdjust) {
+        markInvalid(adjustGroup, "請先選擇第 4 題的「微調方向」！", true);
+        return null;
+      }
+      if (countChars(actionDetail.value) < MIN_CHARS) {
+        const len = countChars(actionDetail.value);
+        markInvalid(actionDetail, `第 4 題「具體想怎麼做」需要寫滿 ${MIN_CHARS} 字！（目前已寫 ${len} 字，還差 ${MIN_CHARS - len} 字）`);
+        return null;
+      }
+
+      const now = new Date();
+      const data = {
+        timestamp: formatWorksheetDate(now),
+        studentClass: studentClass.value.trim(),
+        studentSeat: studentSeat.value.trim(),
+        studentName: studentName.value.trim(),
+        adaptLevel: adaptLevel.value.trim(),
+        adaptNote: adaptNote.value.trim(),
+        adaptNoteCount: countChars(adaptNote.value),
+        weather: selectedWeather,
+        battery: Number(batteryRange.value),
+        rechargePlan: rechargePlan.value.trim(),
+        rechargePlanCount: countChars(rechargePlan.value),
+        focusList: Array.from(selectedFocus),
+        performanceReview: performanceReview.value.trim(),
+        performanceReviewCount: countChars(performanceReview.value),
+        adjustDirection: selectedAdjust,
+        actionDetail: actionDetail.value.trim(),
+        actionDetailCount: countChars(actionDetail.value)
+      };
+
+      const focusText = data.focusList.join("、");
+      const seatDisplay = data.studentSeat.endsWith("號") ? data.studentSeat : `${data.studentSeat} 號`;
+
+      latestData = data;
+      latestSummary = [
+        `【情意課自我覺察學習單】${data.timestamp}`,
+        `班級：${data.studentClass}　座號：${seatDisplay}　姓名：${data.studentName}`,
+        ``,
+        `一、最近適應狀況：${data.adaptLevel}`,
+        `　　詳細說明（${data.adaptNoteCount} 字）：${data.adaptNote}`,
+        ``,
+        `二、情緒天氣與電量：${data.weather}｜身心電量 ${data.battery}%`,
+        `　　充電／想放下的事（${data.rechargePlanCount} 字）：${data.rechargePlan}`,
+        ``,
+        `三、近期最在意表現：${focusText}`,
+        `　　表現想法（${data.performanceReviewCount} 字）：${data.performanceReview}`,
+        ``,
+        `四、微調方向：${data.adjustDirection}`,
+        `　　具體計畫（${data.actionDetailCount} 字）：${data.actionDetail}`
+      ].join("\n");
+
+      summaryBox.textContent = latestSummary;
+      renderWorksheetTemplate(data);
+      return data;
+    }
+
+    function renderWorksheetTemplate(data) {
+      const seatDisplay = data.studentSeat.endsWith("號") ? data.studentSeat : `${data.studentSeat} 號`;
+
+      const focusChecklistHtml = FOCUS_OPTIONS.map((opt) => {
+        const isChecked = data.focusList.includes(opt);
+        return `<span class="ws-check-item ${isChecked ? "checked" : ""}">${isChecked ? "☑" : "☐"} ${escapeHtml(opt)}</span>`;
+      }).join("");
+
+      const adjustChecklistHtml = ADJUST_OPTIONS.map((opt) => {
+        const isChecked = data.adjustDirection === opt;
+        return `<span class="ws-check-item ${isChecked ? "checked" : ""}">${isChecked ? "☑" : "☐"} ${escapeHtml(opt)}</span>`;
+      }).join("");
+
+      pdfStage.innerHTML = `
+        <div class="ws-sheet" id="pdfSheet">
+          <div class="ws-frame">
+            <div class="ws-header">
+              <div class="ws-course-tag">情意課程・自我覺察學習單</div>
+              <h2 class="ws-title">《情緒天氣與表現微調站》學習單</h2>
+              <div class="ws-date-line">填寫日期：${escapeHtml(data.timestamp)}</div>
+            </div>
+
+            <table class="ws-info-table">
+              <tr>
+                <th>班級</th>
+                <td>${escapeHtml(data.studentClass)}</td>
+                <th>座號</th>
+                <td>${escapeHtml(seatDisplay)}</td>
+                <th>姓名</th>
+                <td>${escapeHtml(data.studentName)}</td>
+              </tr>
+            </table>
+
+            <!-- 第一題 -->
+            <div class="ws-q-block">
+              <div class="ws-q-head">
+                <span>一、最近適應得怎麼樣？</span>
+              </div>
+              <div class="ws-q-body">
+                <div class="ws-meta-row">
+                  <span class="ws-meta-label">■ 整體適應程度：</span>${escapeHtml(data.adaptLevel)}
+                </div>
+                <div class="ws-answer-label">
+                  <span>■ 詳細說明最近適應的狀況</span>
+                  <span class="ws-word-badge">共 ${data.adaptNoteCount} 字</span>
+                </div>
+                <div class="ws-answer-box">${escapeHtml(data.adaptNote)}</div>
+              </div>
+            </div>
+
+            <!-- 第二題 -->
+            <div class="ws-q-block">
+              <div class="ws-q-head">
+                <span>二、情緒天氣與能量充電站</span>
+              </div>
+              <div class="ws-q-body">
+                <div class="ws-two-col">
+                  <div><span class="ws-meta-label">■ 今日情緒天氣：</span>${escapeHtml(data.weather)}</div>
+                  <div class="ws-battery-inline">
+                    <span class="ws-meta-label">■ 身心能量電量：</span>
+                    <span class="ws-battery-track"><span class="ws-battery-fill" style="width:${data.battery}%;"></span></span>
+                    <strong>${data.battery}%</strong>
+                  </div>
+                </div>
+                <div class="ws-answer-label">
+                  <span>■ 充電方式／想暫時放下的一件事</span>
+                  <span class="ws-word-badge">共 ${data.rechargePlanCount} 字</span>
+                </div>
+                <div class="ws-answer-box">${escapeHtml(data.rechargePlan)}</div>
+              </div>
+            </div>
+
+            <!-- 第三題 -->
+            <div class="ws-q-block">
+              <div class="ws-q-head">
+                <span>三、最近自己的表現如何？</span>
+              </div>
+              <div class="ws-q-body">
+                <div class="ws-meta-row">
+                  <span class="ws-meta-label">■ 最近最在意的表現項目：</span>
+                  <div class="ws-checklist">${focusChecklistHtml}</div>
+                </div>
+                <div class="ws-answer-label">
+                  <span>■ 對最近表現的想法與感受</span>
+                  <span class="ws-word-badge">共 ${data.performanceReviewCount} 字</span>
+                </div>
+                <div class="ws-answer-box">${escapeHtml(data.performanceReview)}</div>
+              </div>
+            </div>
+
+            <!-- 第四題 -->
+            <div class="ws-q-block">
+              <div class="ws-q-head">
+                <span>四、可以做什麼調整，讓表現更好？</span>
+              </div>
+              <div class="ws-q-body">
+                <div class="ws-meta-row">
+                  <span class="ws-meta-label">■ 選擇的微調方向：</span>
+                  <div class="ws-checklist">${adjustChecklistHtml}</div>
+                </div>
+                <div class="ws-answer-label">
+                  <span>■ 具體執行計畫</span>
+                  <span class="ws-word-badge">共 ${data.actionDetailCount} 字</span>
+                </div>
+                <div class="ws-answer-box">${escapeHtml(data.actionDetail)}</div>
+              </div>
+            </div>
+
+            <div class="ws-teacher-box">
+              <div><strong>教師回饋：</strong></div>
+              <div style="white-space: nowrap;"><strong>教師簽章：</strong>＿＿＿＿＿＿</div>
+            </div>
+          </div>
+
+          <div class="ws-footer">
+            <span>情意課程學習單｜情緒天氣與表現微調站</span>
+            <span>已完成全部項目（四題皆達 50 字以上）</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildPdfFilename(data) {
+      const clean = (s) => s.replace(/[\\/:*?"<>|\s]+/g, "_");
+      const seatPart = data.studentSeat.endsWith("號") ? data.studentSeat : `${data.studentSeat}號`;
+      return `情意課學習單_${clean(data.studentClass)}_${clean(seatPart)}_${clean(data.studentName)}.pdf`;
+    }
+
+    async function generateAndDownloadPdf(triggerBtn) {
+      const data = validateAndCollect();
+      if (!data) return;
+
+      completeCard.classList.add("show");
+      pdfStatusMsg.textContent = "";
+
+      // 若環境離線或外部套件未載入，自動啟用瀏覽器內建「列印 → 另存為 PDF」備援
+      if (typeof window.html2canvas === "undefined" || !window.jspdf || !window.jspdf.jsPDF) {
+        pdfStatusMsg.textContent = "目前為離線模式，已為你開啟列印視窗，請在目的地選擇「另存為 PDF」即可下載。";
+        window.print();
+        return;
+      }
+
+      const originalLabel = triggerBtn.textContent;
+      triggerBtn.disabled = true;
+      triggerBtn.textContent = "正在生成 PDF 學習單...";
+
+      try {
+        const sheetEl = document.getElementById("pdfSheet");
+        const canvas = await window.html2canvas(sheetEl, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          logging: false
+        });
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: "portrait",
+          unit: "mm",
+          format: "a4"
+        });
+
+        const pageWidth = pdf.internal.pageSize.getWidth();   // 210mm
+        const pageHeight = pdf.internal.pageSize.getHeight(); // 297mm
+        const margin = 6;
+        const printableWidth = pageWidth - margin * 2;        // 198mm
+        const printableHeight = pageHeight - margin * 2;      // 285mm
+
+        const totalImgHeightMm = (canvas.height * printableWidth) / canvas.width;
+
+        if (totalImgHeightMm <= printableHeight) {
+          const imgData = canvas.toDataURL("image/png");
+          pdf.addImage(imgData, "PNG", margin, margin, printableWidth, totalImgHeightMm, undefined, "FAST");
+        } else if (totalImgHeightMm <= printableHeight * 1.28) {
+          // 若僅略高於一頁 A4，等比例縮放至單頁置中，避免學習單外框與簽章欄被切到第二頁
+          const fitScale = printableHeight / totalImgHeightMm;
+          const fittedW = printableWidth * fitScale;
+          const fittedH = printableHeight;
+          const offsetX = (pageWidth - fittedW) / 2;
+          const imgData = canvas.toDataURL("image/png");
+          pdf.addImage(imgData, "PNG", offsetX, margin, fittedW, fittedH, undefined, "FAST");
+        } else {
+          // 若學生寫的內容超過一頁 A4，自動分頁切圖，確保不裁切文字
+          const pxPerMm = canvas.width / printableWidth;
+          const pageSliceHeightPx = Math.floor(printableHeight * pxPerMm);
+          let renderedPx = 0;
+          let pageIndex = 0;
+
+          while (renderedPx < canvas.height) {
+            const sliceHeightPx = Math.min(pageSliceHeightPx, canvas.height - renderedPx);
+            const sliceCanvas = document.createElement("canvas");
+            sliceCanvas.width = canvas.width;
+            sliceCanvas.height = sliceHeightPx;
+            const ctx = sliceCanvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+            ctx.drawImage(
+              canvas,
+              0,
+              renderedPx,
+              canvas.width,
+              sliceHeightPx,
+              0,
+              0,
+              canvas.width,
+              sliceHeightPx
+            );
+
+            if (pageIndex > 0) pdf.addPage();
+            const sliceHeightMm = (sliceHeightPx * printableWidth) / canvas.width;
+            pdf.addImage(sliceCanvas.toDataURL("image/png"), "PNG", margin, margin, printableWidth, sliceHeightMm, undefined, "FAST");
+
+            renderedPx += sliceHeightPx;
+            pageIndex++;
+          }
+        }
+
+        const filename = buildPdfFilename(data);
+        pdf.save(filename);
+        pdfStatusMsg.textContent = `✅ 已成功生成並下載學習單：${filename}`;
+      } catch (err) {
+        console.error("PDF 生成失敗：", err);
+        pdfStatusMsg.textContent = "自動生成 PDF 發生異常，已切換為瀏覽器列印視窗（請選擇「另存為 PDF」）。";
+        window.print();
+      } finally {
+        triggerBtn.disabled = false;
+        triggerBtn.textContent = originalLabel;
+      }
+    }
+
+    document.getElementById("checkInForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = validateAndCollect();
+      if (!data) return;
+
+      pdfStatusMsg.textContent = "";
+      completeCard.classList.add("show");
+      completeCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    document.getElementById("quickPdfBtn").addEventListener("click", (e) => {
+      generateAndDownloadPdf(e.currentTarget);
+    });
+
+    document.getElementById("downloadPdfBtn").addEventListener("click", (e) => {
+      generateAndDownloadPdf(e.currentTarget);
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      if (!latestSummary) return;
+      try {
+        await navigator.clipboard.writeText(latestSummary);
+        alert("已複製學習單文字內容！");
+      } catch {
+        alert("無法自動複製，請手動選取上方文字複製。");
+      }
+    });
+
+    document.getElementById("editAgainBtn").addEventListener("click", () => {
+      completeCard.classList.remove("show");
+      pdfStatusMsg.textContent = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("確定要清空目前填寫的內容嗎？")) return;
+      document.getElementById("checkInForm").reset();
+      selectedWeather = "";
+      selectedAdjust = "";
+      selectedFocus.clear();
+      latestData = null;
+      latestSummary = "";
+      document.querySelectorAll(".choice-btn").forEach((b) => b.classList.remove("active"));
+      clearInvalidMarks();
+      batteryValue.textContent = "60%";
+      errorMsg.textContent = "";
+      pdfStatusMsg.textContent = "";
+      completeCard.classList.remove("show");
+      pdfStage.innerHTML = "";
+      updateProgress();
+    });
+
+    updateProgress();
+  </script>
+</body>
+</html>
